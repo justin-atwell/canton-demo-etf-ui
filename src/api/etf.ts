@@ -130,6 +130,13 @@ export async function rejectProposal(
   });
 }
 
+export async function listEtfs(authHeader: string): Promise<string[]> {
+  const { data } = await axios.get(`${BASE}/etf`, {
+    headers: { Authorization: authHeader },
+  });
+  return data;
+}
+
 export async function executeProposal(
   authHeader: string,
   ticker: string,

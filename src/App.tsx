@@ -26,7 +26,7 @@ function App() {
       case 'dashboard': return <Dashboard />;
       case 'rebalance': return <Rebalance currentRole={currentRole} />;
       case 'compliance': return <Compliance />;
-      case 'audit':return <AuditTrail />;
+      case 'audit':return <AuditTrail currentRole={currentRole} />;
       case 'etf': return <EtfManagement currentRole={currentRole} />;
       case 'collateral': return <CollateralMonitor currentRole={currentRole} />;
       default: return (

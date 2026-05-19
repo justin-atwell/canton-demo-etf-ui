@@ -49,9 +49,11 @@ export default function AuditTrail({ currentRole, partyId }: Props) {
     setLoading(true);
     try {
       const data = await getAccessEvents(AUTH_HEADER);
+      console.log('access events from API:', data);
       setEvents(data);
       setUsingMock(false);
     } catch {
+      console.log("error bitch");
       setEvents(mockAccessEvents);
       setUsingMock(true);
     } finally {
@@ -59,7 +61,7 @@ export default function AuditTrail({ currentRole, partyId }: Props) {
     }
   };
 
-  useEffect(() => { load(); }, [partyId]);
+  useEffect(() => { load(); }, [partyId, currentRole]);
 
   const filtered = events.filter(e => {
     if (filterAction && e.action !== filterAction) return false;

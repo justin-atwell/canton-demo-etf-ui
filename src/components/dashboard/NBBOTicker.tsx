@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { mockNBBOQuotes } from '../../data/mockData';
+import { getLatestQuotes, type NBBOQuoteResponse } from '../../api/nbbo';
 
 interface Quote {
   symbol: string;
@@ -9,25 +9,51 @@ interface Quote {
   change: number;
 }
 
+const AUTH_HEADER = 'Bearer dev-MarketMaker';
+
 export default function NBBOTicker() {
-  const [quotes, setQuotes] = useState<Quote[]>(
-    mockNBBOQuotes.map(q => ({ ...q, change: 0 }))
-  );
+  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setQuotes(prev => prev.map(q => {
-        const change = (Math.random() - 0.5) * 0.5;
-        return {
-          ...q,
-          bid: parseFloat((q.bid + change).toFixed(2)),
-          ask: parseFloat((q.ask + change).toFixed(2)),
-          change,
-          time: new Date().toISOString(),
-        };
-      }));
-    }, 2000);
+    let previous: Record<string, { bid: number; ask: number }> = {};
 
+    const fetchQuotes = async () => {
+      try {
+
+        const raw = await getLatestQuotes(AUTH_HEADER);
+
+        // dedupe to latest quote per symbol
+        const latestBySymbol = raw.reduce((acc, q) => {
+          if (!acc[q.symbol] || q.timestamp > acc[q.symbol].timestamp) {
+            acc[q.symbol] = q;
+          }
+          return acc;
+        }, {} as Record<string, NBBOQuoteResponse>);
+
+        const deduped = Object.values(latestBySymbol);
+
+        setQuotes(deduped.map(q => {
+          const prev = previous[q.symbol];
+          const change = prev ? q.bid - prev.bid : 0;
+          return {
+            symbol: q.symbol,
+            bid: q.bid,
+            ask: q.ask,
+            time: q.timestamp,
+            change,
+          };
+        }));
+
+        previous = Object.fromEntries(raw.map(q => [q.symbol, { bid: q.bid, ask: q.ask }]));
+        setError(null);
+      } catch (e) {
+        setError('Unable to reach ledger');
+      }
+    };
+
+    fetchQuotes();
+    const interval = setInterval(fetchQuotes, 5000);
     return () => clearInterval(interval);
   }, []);
 
@@ -41,7 +67,14 @@ export default function NBBOTicker() {
         </div>
       </div>
 
+      {error && (
+        <p className="text-canton-red text-xs mb-2">{error}</p>
+      )}
+
       <div className="space-y-2">
+        {quotes.length === 0 && !error && (
+          <p className="text-canton-muted text-xs">Waiting for quotes...</p>
+        )}
         {quotes.map(quote => (
           <div key={quote.symbol}
             className="flex items-center justify-between py-2 border-b border-canton-border last:border-0">

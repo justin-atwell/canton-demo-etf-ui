@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Role, ConstituentDetail } from '../types';
 import { useEtfManagement } from '../hooks/useEtfManagement';
+import { useEtfList } from '../hooks/useEtfList';
 import {
   AreaChart, Area, LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip,
@@ -170,9 +171,18 @@ function ConstituentRow({ c, editing, draftWeight, onWeightChange }: {
 }
 
 export default function EtfManagement({ currentRole }: Props) {
-  const { etf, navHistory, loading, proposalId, propose, refresh, clearProposal } =
-    useEtfManagement('CXBT', currentRole);
+  const { tickers } = useEtfList(currentRole);
+  const [selectedTicker, setSelectedTicker] = useState<string>('');
 
+  // once tickers load, default to first
+  useEffect(() => {
+    if (tickers.length > 0 && !selectedTicker) {
+      setSelectedTicker(tickers[0]);
+    }
+  }, [tickers]);
+
+  const { etf, navHistory, loading, proposalId, propose, refresh, clearProposal } =
+    useEtfManagement(selectedTicker, currentRole);
   const [navView, setNavView] = useState<'nav' | 'aum'>('nav');
   const [editing, setEditing] = useState(false);
   const [draftWeights, setDraftWeights] = useState<Record<string, number>>({});
@@ -222,6 +232,18 @@ const startEditing = () => {
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-3">
+            {/* ETF selector */}
+            {tickers.length > 1 && (
+              <select
+                value={selectedTicker}
+                onChange={e => setSelectedTicker(e.target.value)}
+                className="ml-4 px-3 py-1 bg-canton-darker border border-canton-border rounded-md text-canton-text text-sm focus:outline-none focus:border-canton-accent"
+              >
+                {tickers.map(t => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            )}
             <TrendingUp size={20} className="text-canton-accent" />
             <h1 className="text-canton-text text-xl font-bold">{etf.ticker}</h1>
             <span className={`px-2 py-0.5 rounded text-xs font-semibold uppercase tracking-wide ${
