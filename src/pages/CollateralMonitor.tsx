@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Role, CollateralAccount, CollateralLock, MarginCall } from '../types';
 import { useCollateral } from '../hooks/useCollateral';
-import { Shield, RefreshCw, Lock, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { Shield, RefreshCw, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 
 interface Props {
   currentRole: Role;

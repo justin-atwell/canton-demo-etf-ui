@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { Role } from '../../types';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';

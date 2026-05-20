@@ -1,8 +1,6 @@
 import type { EtfDetail, NavDataPoint, ConstituentDetail } from '../types';
 
-// Extended detail type for the UI — adds fields not returned by the API
-// constituents, navPerShare, totalAUM come from mock/NBBO data, not the ledger ETFDefinition contract
-export interface EtfDetailExtended extends EtfDetail {
+export interface EtfDetailExtended extends Omit<EtfDetail, 'constituents'> {
   navPerShare: number;
   totalAUM: number;
   constituents: ConstituentDetail[];

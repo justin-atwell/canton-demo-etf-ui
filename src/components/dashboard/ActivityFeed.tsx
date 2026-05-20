@@ -39,11 +39,15 @@ export default function ActivityFeed() {
 
     const interval = setInterval(() => {
       const newEvent: AccessEvent = {
+        contractId: `mock-${Date.now()}`,
         actor: actors[Math.floor(Math.random() * actors.length)],
         action: actions[Math.floor(Math.random() * actions.length)],
         resource: 'SPY',
         timestamp: new Date().toISOString(),
         granted: true,
+        operator: 'operator',
+        clientIp: '127.0.0.1',
+        sessionId: `session-${Date.now()}`,
       };
       setEvents(prev => [newEvent, ...prev.slice(0, 9)]);
     }, 4000);

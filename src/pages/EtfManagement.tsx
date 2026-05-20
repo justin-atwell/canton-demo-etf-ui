@@ -37,7 +37,7 @@ function MetricCard({ label, value, sub, highlight }: {
 }
 
 function NavChart({ data, view, onViewChange }: {
-  data: { date: string; navPerShare: number; totalAUM: number }[];
+  data: { navDate: string; navPerShare: number; totalAUM: number }[];
   view: 'nav' | 'aum';
   onViewChange: (v: 'nav' | 'aum') => void;
 }) {
@@ -72,8 +72,9 @@ function NavChart({ data, view, onViewChange }: {
             <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false}
               tickFormatter={v => `$${v.toFixed(2)}`} width={55} />
             <Tooltip contentStyle={{ background: '#0f1629', border: '1px solid #1e2d4a', borderRadius: 6, fontSize: 12 }}
-              formatter={(v: number) => [`$${v.toFixed(2)}`, 'NAV/Share']}
-              labelFormatter={fmt} />
+              formatter={(v: any) => [`$${Number(v).toFixed(2)}`, 'NAV/Share']}
+              labelFormatter={(d: any) => fmt(String(d))}
+              />
             <Line type="monotone" dataKey="navPerShare" stroke="#3b82f6" strokeWidth={2} dot={false}
               activeDot={{ r: 4, fill: '#3b82f6' }} />
           </LineChart>
@@ -91,7 +92,9 @@ function NavChart({ data, view, onViewChange }: {
             <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false}
               tickFormatter={fmtAUM} width={55} />
             <Tooltip contentStyle={{ background: '#0f1629', border: '1px solid #1e2d4a', borderRadius: 6, fontSize: 12 }}
-              formatter={(v: number) => [fmtAUM(v), 'Total AUM']} labelFormatter={fmt} />
+              formatter={(v: any) => [fmtAUM(Number(v)), 'Total AUM']}
+              labelFormatter={(d: any) => fmt(String(d))}
+              />
             <Area type="monotone" dataKey="totalAUM" stroke="#3b82f6" strokeWidth={2}
               fill="url(#aumGrad)" dot={false} />
           </AreaChart>

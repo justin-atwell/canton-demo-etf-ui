@@ -7,7 +7,6 @@ import { getAccessEvents } from '../api/audit';
 
 interface Props {
   currentRole: Role;
-  partyId: string;
 }
 
 const allActions = ['CREATE_ETF', 'APPROVE_REBALANCE', 'REJECT_REBALANCE',
@@ -37,7 +36,7 @@ function shortParty(partyId: string): string {
   return partyId.split('::')[0];
 }
 
-export default function AuditTrail({ currentRole, partyId }: Props) {
+export default function AuditTrail({ currentRole }: Props) {
   const [events, setEvents] = useState<AccessEvent[]>(mockAccessEvents);
   const [loading, setLoading] = useState(true);
   const [usingMock, setUsingMock] = useState(false);
@@ -60,8 +59,8 @@ export default function AuditTrail({ currentRole, partyId }: Props) {
       setLoading(false);
     }
   };
-
-  useEffect(() => { load(); }, [partyId, currentRole]);
+  
+  useEffect(() => { load(); }, [currentRole]);
 
   const filtered = events.filter(e => {
     if (filterAction && e.action !== filterAction) return false;

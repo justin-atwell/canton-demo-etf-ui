@@ -28,7 +28,6 @@ export interface ETF {
   totalAUM: number;
 }
 
-// Extended ETF detail — includes ledger fields not in the list view type
 export interface EtfDetail {
   contractId: string;
   ticker: string;
@@ -39,7 +38,23 @@ export interface EtfDetail {
   custodian: string;
   compliance: string;
   auditor: string;
-  inceptionDate: string;  // LocalDate serializes as ISO string "2024-01-15"
+  inceptionDate: string;
+  constituents: ConstituentResponse[];  // raw ledger shape
+}
+
+export interface EtfDetailExtended extends Omit<EtfDetail, 'constituents'> {
+  navPerShare: number;
+  totalAUM: number;
+  constituents: ConstituentDetail[];  // enriched UI shape
+}
+
+export interface ConstituentResponse {
+  contractId: string;
+  ticker: string;
+  symbol: string;
+  name: string;
+  cusip: string;
+  weight: number;  // decimal 0.0–1.0
 }
 
 export interface ConstituentDetail {

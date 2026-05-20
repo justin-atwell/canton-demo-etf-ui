@@ -1,4 +1,4 @@
-import type { Role, User } from '../../types';
+import type { Role } from '../../types';
 
 interface TopBarProps {
   currentRole: Role;

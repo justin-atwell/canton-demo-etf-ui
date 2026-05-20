@@ -1,11 +1,5 @@
 import type { Role } from '../../types';
 import { 
-  LayoutDashboard, 
-  TrendingUp, 
-  RefreshCw, 
-  Shield, 
-  FileText,
-  Activity,
   ChevronRight
 } from 'lucide-react';
 import { navItems } from '../../config/navigation';
