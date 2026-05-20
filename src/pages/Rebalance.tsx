@@ -31,16 +31,21 @@ export default function Rebalance({ currentRole }: RebalanceProps) {
   const AUTH_HEADER = `Bearer dev-${currentRole}`;
 
   useEffect(() => {
-  const load = async () => {
-    try {
-      const data = await getProposals(AUTH_HEADER, 'CXBT');
-      setProposals(data.length > 0 ? data : mockRebalanceProposals);
-      setUsingMock(data.length === 0);
-    } catch {
-      setProposals(mockRebalanceProposals);
-      setUsingMock(true);
-    }
-  };
+const load = async () => {
+  try {
+    const [cxbtData, cxethData, spyData] = await Promise.all([
+      getProposals(AUTH_HEADER, 'CXBT'),
+      getProposals(AUTH_HEADER, 'CXETH'),
+      getProposals(AUTH_HEADER, 'SPY'),
+    ]);
+    const all = [...cxbtData, ...cxethData, ...spyData];
+    setProposals(all.length > 0 ? all : mockRebalanceProposals);
+    setUsingMock(all.length === 0);
+  } catch {
+    setProposals(mockRebalanceProposals);
+    setUsingMock(true);
+  }
+};
   load();
 }, []);
 
@@ -94,25 +99,21 @@ export default function Rebalance({ currentRole }: RebalanceProps) {
     }
   };
 
-  const handleExecute = async (proposal: RebalanceProposal) => {
-    setActionLoading(true);
-    setActionError(null);
-    try {
-      await executeProposal(AUTH_HEADER, proposal.ticker, proposal.proposalId);
-      if (usingMock) {
-        const updated = { ...proposal, status: 'Executed' as const };
-        setProposals(prev => prev.map(p => p.proposalId === proposal.proposalId ? updated : p));
-        setSelected(updated);
-      } else {
-        await refreshProposal(proposal.ticker, proposal.proposalId);
-      }
-    } catch {
-      setActionError('Execute failed — check ledger connection');
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
+const handleExecute = async (proposal: RebalanceProposal) => {
+  setActionLoading(true);
+  setActionError(null);
+  try {
+    await executeProposal(AUTH_HEADER, proposal.ticker, proposal.proposalId);
+    // Don't refresh from ledger — Execute archives the proposal
+    const updated = { ...proposal, status: 'Executed' as const };
+    setProposals(prev => prev.map(p => p.proposalId === proposal.proposalId ? updated : p));
+    setSelected(updated);
+  } catch {
+    setActionError('Execute failed — check ledger connection');
+  } finally {
+    setActionLoading(false);
+  }
+};
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">

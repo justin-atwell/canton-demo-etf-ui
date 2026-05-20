@@ -45,14 +45,15 @@ export default function AuditTrail({ currentRole }: Props) {
   const AUTH_HEADER = `Bearer dev-${currentRole}`;
 
   const load = async () => {
+     console.log('load called, AUTH_HEADER:', AUTH_HEADER);
     setLoading(true);
     try {
       const data = await getAccessEvents(AUTH_HEADER);
       console.log('access events from API:', data);
       setEvents(data);
       setUsingMock(false);
-    } catch {
-      console.log("error bitch");
+    } catch (e) {
+      console.error("audit fetch error:", e);
       setEvents(mockAccessEvents);
       setUsingMock(true);
     } finally {

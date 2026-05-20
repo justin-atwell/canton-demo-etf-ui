@@ -12,7 +12,10 @@ export function useEtfManagement(ticker: string, role: Role) {
   const AUTH_HEADER = `Bearer dev-${role}`;
   
   const load = useCallback(async () => {
-    if (!ticker) return;
+    if (!ticker) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
   const [etfData, navData] = await Promise.all([
