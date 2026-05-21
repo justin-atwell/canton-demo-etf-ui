@@ -8,6 +8,7 @@ interface LayoutProps {
   onNavigate: (page: string) => void;
   onRoleChange: (role: Role) => void;
   currentRole: Role
+  onLogout: () => void;
 }
 
 export default function Layout({ children, activePage, onNavigate, currentRole, onRoleChange }: LayoutProps) {

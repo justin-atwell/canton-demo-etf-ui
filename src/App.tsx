@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import type { Role } from './types';
 import { navItems } from './config/navigation';
-import Layout from './components/layout/Layout';
+import { useAccess } from './hooks/useAccess';
+import AccessGate from './pages/AccessGate';
 import RolePicker from './pages/RolePicker';
+import Layout from './components/layout/Layout';
 import Dashboard from './pages/Dashboard';
 import Rebalance from './pages/Rebalance';
 import Compliance from './pages/Compliance';
@@ -11,15 +13,29 @@ import EtfManagement from './pages/EtfManagement';
 import CollateralMonitor from './pages/CollateralMonitor';
 
 function App() {
+  const { granted, error, submit, revoke } = useAccess();
   const [authenticated, setAuthenticated] = useState(false);
   const [activePage, setActivePage] = useState('dashboard');
   const [currentRole, setCurrentRole] = useState<Role>('FundManager');
 
-  const handleRoleSelect = (role: Role) => {
-    setCurrentRole(role);
-    setAuthenticated(true);
-  };
+  // Layer 1: access gate
+  if (!granted) {
+    return <AccessGate error={error} onSubmit={submit} />;
+  }
 
+  // Layer 2: role picker
+  if (!authenticated) {
+    return (
+      <RolePicker
+        onSelect={(role) => {
+          setCurrentRole(role);
+          setAuthenticated(true);
+        }}
+      />
+    );
+  }
+
+  // Layer 3: full app
   const handleRoleChange = (role: Role) => {
     setCurrentRole(role);
     const currentItem = navItems.find(item => item.id === activePage);
@@ -27,10 +43,6 @@ function App() {
       setActivePage('dashboard');
     }
   };
-
-  if (!authenticated) {
-    return <RolePicker onSelect={handleRoleSelect} />;
-  }
 
   const renderPage = () => {
     switch (activePage) {
@@ -54,6 +66,7 @@ function App() {
       onNavigate={setActivePage}
       currentRole={currentRole}
       onRoleChange={handleRoleChange}
+      onLogout={revoke}
     >
       {renderPage()}
     </Layout>

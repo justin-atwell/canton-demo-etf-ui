@@ -30,3 +30,6 @@ dist-ssr
 
 # Tailwind
 tailwind.config.js.bak
+
+.env
+.env.production
