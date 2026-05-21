@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { CheckCircle, XCircle, Clock, Play, RefreshCw } from 'lucide-react';
 import type { RebalanceProposal, Role } from '../types';
 import { mockRebalanceProposals } from '../data/mockData';
-import { getProposal, approveProposal, rejectProposal, getProposals, executeProposal } from '../api/etf';
+import { getProposal, approveProposal, rejectProposal, getProposals, executeProposal, listEtfs } from '../api/etf';
 
 const statusConfig = {
   Pending:  { color: 'text-canton-yellow', bg: 'bg-yellow-500/10 border-yellow-500/20', icon: Clock },
@@ -25,31 +25,41 @@ interface RebalanceProps {
 export default function Rebalance({ currentRole }: RebalanceProps) {
   const [proposals, setProposals] = useState<RebalanceProposal[]>([]);
   const [selected, setSelected] = useState<RebalanceProposal | null>(null);
-  const [usingMock, setUsingMock] = useState(true);
+  const [usingMock, setUsingMock] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+
   const AUTH_HEADER = `Bearer dev-${currentRole}`;
 
-  useEffect(() => {
-const load = async () => {
-  try {
-    const [cxbtData, cxethData, spyData] = await Promise.all([
-      getProposals(AUTH_HEADER, 'CXBT'),
-      getProposals(AUTH_HEADER, 'CXETH'),
-      getProposals(AUTH_HEADER, 'SPY'),
-    ]);
-    const all = [...cxbtData, ...cxethData, ...spyData];
-    setProposals(all.length > 0 ? all : mockRebalanceProposals);
-    setUsingMock(all.length === 0);
-  } catch {
-    setProposals(mockRebalanceProposals);
-    setUsingMock(true);
-  }
-};
-  load();
-}, []);
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const tickers = await listEtfs(AUTH_HEADER);
+      const proposalArrays = await Promise.all(
+        tickers.map(ticker => getProposals(AUTH_HEADER, ticker))
+      );
+      const all = proposalArrays.flat();
+      if (all.length > 0) {
+        setProposals(all);
+        setUsingMock(false);
+      } else {
+        // Ledger reachable but no proposals yet — show empty, not mock
+        setProposals([]);
+        setUsingMock(false);
+      }
+    } catch {
+      setProposals(mockRebalanceProposals);
+      setUsingMock(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [currentRole]);
 
-  // Refresh a single proposal from the ledger after an action
+  useEffect(() => {
+    load();
+  }, [load]);
+
   const refreshProposal = useCallback(async (ticker: string, proposalId: string) => {
     try {
       const updated = await getProposal(AUTH_HEADER, ticker, proposalId);
@@ -58,7 +68,7 @@ const load = async () => {
     } catch {
       // keep existing state if refresh fails
     }
-  }, []);
+  }, [currentRole]);
 
   const handleApprove = async (proposal: RebalanceProposal) => {
     setActionLoading(true);
@@ -66,7 +76,6 @@ const load = async () => {
     try {
       await approveProposal(AUTH_HEADER, proposal.ticker, proposal.proposalId);
       if (usingMock) {
-        // update local state only
         const updated = { ...proposal, status: 'Approved' as const };
         setProposals(prev => prev.map(p => p.proposalId === proposal.proposalId ? updated : p));
         setSelected(updated);
@@ -99,21 +108,31 @@ const load = async () => {
     }
   };
 
-const handleExecute = async (proposal: RebalanceProposal) => {
-  setActionLoading(true);
-  setActionError(null);
-  try {
-    await executeProposal(AUTH_HEADER, proposal.ticker, proposal.proposalId);
-    // Don't refresh from ledger — Execute archives the proposal
-    const updated = { ...proposal, status: 'Executed' as const };
-    setProposals(prev => prev.map(p => p.proposalId === proposal.proposalId ? updated : p));
-    setSelected(updated);
-  } catch {
-    setActionError('Execute failed — check ledger connection');
-  } finally {
-    setActionLoading(false);
+  const handleExecute = async (proposal: RebalanceProposal) => {
+    setActionLoading(true);
+    setActionError(null);
+    try {
+      await executeProposal(AUTH_HEADER, proposal.ticker, proposal.proposalId);
+      // Don't refresh from ledger — Execute archives the proposal
+      const updated = { ...proposal, status: 'Executed' as const };
+      setProposals(prev => prev.map(p => p.proposalId === proposal.proposalId ? updated : p));
+      setSelected(updated);
+    } catch {
+      setActionError('Execute failed — check ledger connection');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <RefreshCw size={20} className="text-canton-accent animate-spin" />
+        <span className="text-canton-muted text-sm ml-3">Querying ledger…</span>
+      </div>
+    );
   }
-};
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -123,11 +142,19 @@ const handleExecute = async (proposal: RebalanceProposal) => {
             Multi-party approval workflow — enforced on Canton ledger
           </p>
         </div>
-        {usingMock && (
-          <span className="text-canton-yellow text-xs border border-canton-yellow/30 bg-canton-yellow/10 px-3 py-1 rounded-lg">
-            Mock data — ledger unavailable
-          </span>
-        )}
+        <div className="flex items-center gap-3">
+          {usingMock && (
+            <span className="text-canton-yellow text-xs border border-canton-yellow/30 bg-canton-yellow/10 px-3 py-1 rounded-lg">
+              Mock data — ledger unavailable
+            </span>
+          )}
+          <button
+            onClick={load}
+            className="flex items-center gap-2 px-3 py-2 bg-canton-card border border-canton-border rounded-lg text-canton-muted text-sm hover:text-canton-text transition-colors"
+          >
+            <RefreshCw size={14} /> Refresh
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-3 gap-6">
@@ -136,34 +163,42 @@ const handleExecute = async (proposal: RebalanceProposal) => {
           <h2 className="text-canton-text font-semibold text-sm uppercase tracking-wide">
             Proposals
           </h2>
-          {proposals.map(proposal => {
-            const config = statusConfig[proposal.status];
-            const Icon = config.icon;
-            return (
-              <button
-                key={proposal.proposalId}
-                onClick={() => { setSelected(proposal); setActionError(null); }}
-                className={`w-full text-left p-4 rounded-xl border transition-all ${
-                  selected?.proposalId === proposal.proposalId
-                    ? 'border-canton-accent bg-canton-card'
-                    : 'border-canton-border bg-canton-card hover:border-canton-accent/50'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-canton-text font-medium text-sm">
-                    {proposal.ticker} — {proposal.proposalId}
-                  </span>
-                  <Icon size={14} className={config.color} />
-                </div>
-                <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-xs ${config.bg} ${config.color}`}>
-                  {proposal.status}
-                </div>
-                <p className="text-canton-muted text-xs mt-2">
-                  {new Date(proposal.proposedAt).toLocaleString()}
-                </p>
-              </button>
-            );
-          })}
+
+          {proposals.length === 0 ? (
+            <div className="bg-canton-card border border-canton-border rounded-xl p-6 text-center">
+              <p className="text-canton-muted text-sm">No proposals on ledger</p>
+              <p className="text-canton-muted text-xs mt-1">Submit a rebalance from ETF Management</p>
+            </div>
+          ) : (
+            proposals.map(proposal => {
+              const config = statusConfig[proposal.status];
+              const Icon = config.icon;
+              return (
+                <button
+                  key={proposal.proposalId}
+                  onClick={() => { setSelected(proposal); setActionError(null); }}
+                  className={`w-full text-left p-4 rounded-xl border transition-all ${
+                    selected?.proposalId === proposal.proposalId
+                      ? 'border-canton-accent bg-canton-card'
+                      : 'border-canton-border bg-canton-card hover:border-canton-accent/50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-canton-text font-medium text-sm">
+                      {proposal.ticker} — {proposal.proposalId}
+                    </span>
+                    <Icon size={14} className={config.color} />
+                  </div>
+                  <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-xs ${config.bg} ${config.color}`}>
+                    {proposal.status}
+                  </div>
+                  <p className="text-canton-muted text-xs mt-2">
+                    {new Date(proposal.proposedAt).toLocaleString()}
+                  </p>
+                </button>
+              );
+            })
+          )}
         </div>
 
         {/* Proposal detail */}
@@ -203,7 +238,6 @@ const handleExecute = async (proposal: RebalanceProposal) => {
                 </h3>
                 <div className="space-y-2">
                   {selected.newWeights.map(w => (
-                    
                     <div key={w.symbol} className="flex items-center gap-3">
                       <span className="text-canton-text text-sm w-16 font-medium">
                         {w.symbol}
