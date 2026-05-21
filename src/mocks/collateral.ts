@@ -1,94 +1,136 @@
 import type { CollateralAccount, CollateralLock, MarginCall } from '../types';
 
+// ---------------------------------------------------------------------------
+// Mock Collateral Accounts
+// ---------------------------------------------------------------------------
+
 export const MOCK_ACCOUNTS: CollateralAccount[] = [
   {
-    contractId: 'acc::canton::001',
-    accountId: 'ACC-001',
-    custodian: 'Custodian::canton-demo::001',
-    fundManager: 'FundManager::canton-demo::001',
-    compliance: 'ComplianceOfficer::canton-demo::001',
-    auditor: 'Auditor::canton-demo::001',
+    contractId: 'mock-acct-001::canton-etf-0.1.0',
+    accountId: 'ACC-CXBT-001',
+    custodian: 'Custodian::canton-etf-0.1.0',
+    fundManager: 'FundManager::canton-etf-0.1.0',
+    compliance: 'ComplianceOfficer::canton-etf-0.1.0',
+    auditor: 'Auditor::canton-etf-0.1.0',
     asset: 'USD',
-    balance: 10_000_000,
+    balance: 4_750_000,
   },
   {
-    contractId: 'acc::canton::002',
-    accountId: 'ACC-002',
-    custodian: 'Custodian::canton-demo::001',
-    fundManager: 'FundManager::canton-demo::001',
-    compliance: 'ComplianceOfficer::canton-demo::001',
-    auditor: 'Auditor::canton-demo::001',
-    asset: 'BTC',
-    balance: 150,
+    contractId: 'mock-acct-002::canton-etf-0.1.0',
+    accountId: 'ACC-CETH-001',
+    custodian: 'Custodian::canton-etf-0.1.0',
+    fundManager: 'FundManager::canton-etf-0.1.0',
+    compliance: 'ComplianceOfficer::canton-etf-0.1.0',
+    auditor: 'Auditor::canton-etf-0.1.0',
+    asset: 'USD',
+    balance: 2_100_000,
   },
   {
-    contractId: 'acc::canton::003',
-    accountId: 'ACC-003',
-    custodian: 'Custodian::canton-demo::001',
-    fundManager: 'FundManager::canton-demo::001',
-    compliance: 'ComplianceOfficer::canton-demo::001',
-    auditor: 'Auditor::canton-demo::001',
-    asset: 'ETH',
-    balance: 2_400,
+    contractId: 'mock-acct-003::canton-etf-0.1.0',
+    accountId: 'ACC-CSOL-001',
+    custodian: 'Custodian::canton-etf-0.1.0',
+    fundManager: 'FundManager::canton-etf-0.1.0',
+    compliance: 'ComplianceOfficer::canton-etf-0.1.0',
+    auditor: 'Auditor::canton-etf-0.1.0',
+    asset: 'USD',
+    balance: 875_000,
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Mock Collateral Locks
+// ---------------------------------------------------------------------------
+
+const now = new Date();
+const future = (days: number) =>
+  new Date(now.getTime() + days * 86_400_000).toISOString();
+const past = (days: number) =>
+  new Date(now.getTime() - days * 86_400_000).toISOString();
 
 export const MOCK_LOCKS: CollateralLock[] = [
   {
-    contractId: 'lock::canton::001',
-    custodian: 'Custodian::canton-demo::001',
-    fundManager: 'FundManager::canton-demo::001',
+    contractId: 'mock-lock-001::canton-etf-0.1.0',
+    custodian: 'Custodian::canton-etf-0.1.0',
+    fundManager: 'FundManager::canton-etf-0.1.0',
     asset: 'USD',
-    amount: 1_500_000,
-    reason: 'Margin requirement — CXBT rebalance',
-    lockedAt: new Date(Date.now() - 3_600_000).toISOString(),
-    expiry: new Date(Date.now() + 86_400_000).toISOString(),
+    amount: 500_000,
+    reason: 'Rebalance collateral hold — CXBT constituent adjustment',
+    expiry: future(7),
+    lockedAt: past(1),
   },
   {
-    contractId: 'lock::canton::002',
-    custodian: 'Custodian::canton-demo::001',
-    fundManager: 'FundManager::canton-demo::001',
+    contractId: 'mock-lock-002::canton-etf-0.1.0',
+    custodian: 'Custodian::canton-etf-0.1.0',
+    fundManager: 'FundManager::canton-etf-0.1.0',
     asset: 'USD',
-    amount: 1_000_000,
-    reason: 'Basel III capital buffer',
-    lockedAt: new Date(Date.now() - 7_200_000).toISOString(),
-    expiry: new Date(Date.now() + 31_536_000_000).toISOString(), // ~1 year
+    amount: 250_000,
+    reason: 'Pending margin call settlement — ACC-CETH-001',
+    expiry: future(2),
+    lockedAt: past(3),
   },
   {
-    contractId: 'lock::canton::003',
-    custodian: 'Custodian::canton-demo::001',
-    fundManager: 'FundManager::canton-demo::001',
-    asset: 'BTC',
-    amount: 25,
-    reason: 'Reg SHO locate requirement',
-    lockedAt: new Date(Date.now() - 1_800_000).toISOString(),
-    expiry: new Date(Date.now() + 43_200_000).toISOString(),
+    contractId: 'mock-lock-003::canton-etf-0.1.0',
+    custodian: 'Custodian::canton-etf-0.1.0',
+    fundManager: 'FundManager::canton-etf-0.1.0',
+    asset: 'USD',
+    amount: 100_000,
+    reason: 'Regulatory reserve — Basel III minimum threshold',
+    expiry: past(1),           // intentionally expired to exercise red-path UI
+    lockedAt: past(30),
   },
 ];
 
+// ---------------------------------------------------------------------------
+// Mock Margin Calls
+// ---------------------------------------------------------------------------
+
 export const MOCK_MARGIN_CALLS: MarginCall[] = [
   {
-    contractId: 'mc::canton::001',
-    custodian: 'Custodian::canton-demo::001',
-    fundManager: 'FundManager::canton-demo::001',
-    compliance: 'ComplianceOfficer::canton-demo::001',
-    auditor: 'Auditor::canton-demo::001',
+    contractId: 'mock-mc-001::canton-etf-0.1.0',
+    custodian: 'Custodian::canton-etf-0.1.0',
+    fundManager: 'FundManager::canton-etf-0.1.0',
+    compliance: 'ComplianceOfficer::canton-etf-0.1.0',
+    auditor: 'Auditor::canton-etf-0.1.0',
     asset: 'USD',
-    amountRequired: 500_000,
+    amountRequired: 250_000,
+    issuedAt: past(3),
+    dueBy: future(1),
     status: 'Pending',
-    issuedAt: new Date(Date.now() - 900_000).toISOString(),
-    dueBy: new Date(Date.now() + 172_800_000).toISOString(),
   },
   {
-    contractId: 'mc::canton::002',
-    custodian: 'Custodian::canton-demo::001',
-    fundManager: 'FundManager::canton-demo::001',
-    compliance: 'ComplianceOfficer::canton-demo::001',
-    auditor: 'Auditor::canton-demo::001',
-    asset: 'BTC',
-    amountRequired: 10,
+    contractId: 'mock-mc-002::canton-etf-0.1.0',
+    custodian: 'Custodian::canton-etf-0.1.0',
+    fundManager: 'FundManager::canton-etf-0.1.0',
+    compliance: 'ComplianceOfficer::canton-etf-0.1.0',
+    auditor: 'Auditor::canton-etf-0.1.0',
+    asset: 'USD',
+    amountRequired: 175_000,
+    issuedAt: past(10),
+    dueBy: past(3),            // past-due pending → triggers ⚠ red path in UI
+    status: 'Pending',
+  },
+  {
+    contractId: 'mock-mc-003::canton-etf-0.1.0',
+    custodian: 'Custodian::canton-etf-0.1.0',
+    fundManager: 'FundManager::canton-etf-0.1.0',
+    compliance: 'ComplianceOfficer::canton-etf-0.1.0',
+    auditor: 'Auditor::canton-etf-0.1.0',
+    asset: 'USD',
+    amountRequired: 400_000,
+    issuedAt: past(20),
+    dueBy: past(10),
     status: 'Met',
-    issuedAt: new Date(Date.now() - 86_400_000).toISOString(),
-    dueBy: new Date(Date.now() - 43_200_000).toISOString(),
+  },
+  {
+    contractId: 'mock-mc-004::canton-etf-0.1.0',
+    custodian: 'Custodian::canton-etf-0.1.0',
+    fundManager: 'FundManager::canton-etf-0.1.0',
+    compliance: 'ComplianceOfficer::canton-etf-0.1.0',
+    auditor: 'Auditor::canton-etf-0.1.0',
+    asset: 'USD',
+    amountRequired: 600_000,
+    issuedAt: past(45),
+    dueBy: past(30),
+    status: 'Defaulted',
   },
 ];
