@@ -88,8 +88,6 @@ function CountBadge({ count, label }: { count: number | null; label: string }) {
 
 export default function Compliance({ currentRole }: Props) {
   const { counts, loading, usingMock, refresh } = useCompliance(currentRole);
-
-  const _allSatisfied = Object.values(counts).every(v => v === null || v >= 0);
   const ledgerLive = !usingMock;
 
   return (
