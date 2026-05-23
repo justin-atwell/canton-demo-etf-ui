@@ -175,7 +175,7 @@ function ConstituentRow({ c, editing, draftWeight, onWeightChange }: {
 
 export default function EtfManagement({ currentRole }: Props) {
   const { tickers } = useEtfList(currentRole);
-  const [selectedTicker, setSelectedTicker] = useState<string>('');
+  const [selectedTicker, setSelectedTicker] = useState<string>('SPY');
 
   // once tickers load, default to first
   useEffect(() => {
