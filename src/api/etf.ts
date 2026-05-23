@@ -6,7 +6,9 @@ import type {
   RebalanceProposal,
 } from '../types';
 
-const BASE = 'http://localhost:8080';
+import { API_BASE_URL } from '../config/config';
+const BASE = API_BASE_URL;
+
 
 // -------------------------------------------------------------------------
 // ETF
