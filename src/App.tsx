@@ -11,6 +11,7 @@ import Compliance from './pages/Compliance';
 import AuditTrail from './pages/AuditTrail';
 import EtfManagement from './pages/EtfManagement';
 import CollateralMonitor from './pages/CollateralMonitor';
+import { Analytics } from '@vercel/analytics/react';
 
 function App() {
   const { granted, error, submit, revoke } = useAccess();
@@ -69,6 +70,7 @@ function App() {
       onLogout={revoke}
     >
       {renderPage()}
+      <Analytics />
     </Layout>
   );
 }
