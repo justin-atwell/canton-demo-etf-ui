@@ -1,12 +1,40 @@
-The API layer speaks gRPC to a Canton Network participant node via the Daml Java bindings
-(`com.daml:bindings-java:3.4.11`). Every REST call that mutates state submits a ledger
-command. Every read queries active contracts filtered by party.
+# Canton ETF Platform — UI
+
+A production-architecture ETF tokenization platform running on Canton Network DevNet.
+Multi-party workflows enforced at the ledger layer — not the application layer.
+
+---
+
+## What This Is
+
+Most "blockchain" demos fake the hard parts. This one doesn't.
+
+Every role switch, every rebalance approval, every collateral lock is a real Canton ledger
+transaction with a real contract ID on a live DevNet participant. The compliance badges
+aren't UI decorations — they map to Daml choices that require the correct party signature
+to execute.
+
+The core thesis: **LDAP-as-DLT**. Identity, roles, and access events expressed as
+first-class ledger objects instead of database rows.
+
+---
+
+## Live Infrastructure
+
+| Component | Details |
+|-----------|---------|
+| Canton Network | DevNet — participant `canton-etf-1` |
+| Ledger | GKE Autopilot, us-central1 |
+| API | Spring Boot + Daml Java Bindings 3.4.11 |
+| Market Data | Polygon.io NBBO via QuickFIX/J FIX adapter |
+| Auth | Auth0 OIDC (dev mode: Bearer token per role) |
+| UI | Vite + React + TypeScript + Tailwind |
 
 ---
 
 ## Daml Contract Inventory
 
-**IAM Layer** — LDAP-style identity expressed as first-class ledger objects
+**IAM Layer** — LDAP-style identity as first-class ledger objects
 - `DirectoryEntry` — Canton party ↔ LDAP DN mapping
 - `RoleMembership` — Cryptographic role grant (not a DB row — a signed contract)
 - `AccessEvent` — Immutable audit record for every privileged action
@@ -15,7 +43,7 @@ command. Every read queries active contracts filtered by party.
 - `ETFDefinition` — The fund itself. Signatories: FundManager + Custodian + Compliance
 - `Constituent` — Individual holding with target weight
 - `CapTable` — Ownership distribution
-- `NAV` — Immutable daily NAV record. No choices — append only.
+- `NAV` — Immutable daily NAV record. Append only.
 
 **Collateral Layer**
 - `CollateralAccount` — Custodian-controlled asset account
@@ -35,36 +63,50 @@ command. Every read queries active contracts filtered by party.
 
 ---
 
+## Roles
+
+| Role | Bearer Token | Capabilities |
+|------|-------------|--------------|
+| FundManager | `dev-FundManager` | Create ETFs, propose rebalances, view all |
+| Custodian | `dev-Custodian` | Manage collateral, lock/release assets |
+| ComplianceOfficer | `dev-ComplianceOfficer` | Approve/reject rebalance proposals |
+| Auditor | `dev-Auditor` | Read-only access to all contracts |
+| MarketMaker | `dev-MarketMaker` | Post NBBO quotes via FIX adapter |
+
+Switch roles in the top bar to explore role-based access enforcement across all pages.
+
+---
+
 ## Running Locally
 
 ```bash
-# Install dependencies
 npm install
-
-# Start dev server
 npm run dev
 # → http://localhost:5173
 ```
 
-The UI runs fully on mock data when the API is unavailable.
-Swap roles in the top bar to explore role-based access across all pages.
+The UI runs on mock data when the API is unavailable. To connect to the live API:
 
-To connect to the live API:
 ```bash
-# API must be running on localhost:8080
-# See canton-demo-etf-api for setup
+# Set in .env.local
+VITE_API_BASE_URL=http://localhost:8080
 ```
+
+See [canton-demo-etf-api](https://github.com/justin-atwell/canton-demo-etf-api) for backend setup.
 
 ---
 
-## Canton Network
+## The LinkedIn Series
 
-This platform runs on [Canton Network](https://www.canton.network/) — the interoperable
-blockchain network built on the Daml smart contract language. Canton's privacy model means
-each party only sees the contracts they are a signatory or observer on. The compliance
-workflows in this platform aren't just UI items, they're enforced at the ledger level.
+Built in public as part of a five-part series on tokenized asset infrastructure:
 
-DevNet access is sponsored by the Canton Foundation.
+- ✅ **Part 1** — Why LDAP Breaks for Tokenized Assets
+- ✅ **Part 2** — IAM as a Ledger Object: RoleMembership as Cryptographic Grant
+- ✅ **Part 3** — Collateral On-Chain: Margin Calls Without Middleware
+- ✅ **Part 4** — Rebalancing with Regulatory Teeth: SEC 38a-1 in Daml
+- 🔜 **Part 5** — It's Live: Here's the URL
+
+Follow along: [linkedin.com/in/justin-atwell](https://linkedin.com/in/justin-atwell) · [@POCToProd](https://twitter.com/POCToProd)
 
 ---
 
@@ -72,19 +114,9 @@ DevNet access is sponsored by the Canton Foundation.
 
 Built by **Justin Atwell** — Principal Solutions Architect with 15 years across
 institutional capital markets infrastructure (Edward Jones, Bridgewater Associates)
-and enterprise DLT deployments (Hedera Hashgraph / Avery Dennison atma.io).
-
-This platform is part of a five-part LinkedIn series on tokenized asset infrastructure:
-
-- ✅ **Part 1** — Why LDAP Breaks for Tokenized Assets
-- ✅ **Part 2** — IAM as a Ledger Object: RoleMembership as Cryptographic Grant
-- 🔜 **Part 3** — Collateral On-Chain: Margin Calls Without Middleware
-- 🔜 **Part 4** — Rebalancing with Regulatory Teeth: SEC 38a-1 in Daml
-- 🔜 **Part 5** — It's Live: Here's the URL
-
-Follow along: [linkedin.com/in/justin-atwell](https://linkedin.com/in/justin-atwell)
+and enterprise DLT deployments (Hedera Hashgraph).
 
 ---
 
-*This is not related to Canton the company. Canton ETF Platform is a demonstration system. Not financial advice. Not investment advice.
-Not legal advice. Just good architecture.*
+*Canton ETF Platform is a demonstration system. Not financial advice. Not investment
+advice. Not legal advice. Just good architecture.*
