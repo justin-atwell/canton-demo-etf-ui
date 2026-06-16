@@ -32,8 +32,8 @@ const ROLES: {
   {
     role: 'Custodian',
     label: 'Custodian',
-    description: 'Manage collateral accounts, issue locks and margin calls',
-    permissions: ['Collateral Monitor', 'Margin Calls', 'Compliance', 'Dashboard'],
+    description: 'Manage collateral accounts, issue locks, confirm substitutions',
+    permissions: ['Collateral Monitor', 'Margin Calls', 'Prime Brokerage', 'Dashboard'],
     color: 'border-purple-500/40 hover:border-purple-400/70 hover:bg-purple-500/5',
     dot: 'bg-purple-400',
   },
@@ -53,6 +53,30 @@ const ROLES: {
     color: 'border-orange-500/40 hover:border-orange-400/70 hover:bg-orange-500/5',
     dot: 'bg-orange-400',
   },
+  {
+    role: 'HedgeFund',
+    label: 'Hedge Fund',
+    description: 'Post collateral, initiate substitutions, respond to margin calls',
+    permissions: ['Collateral Pools', 'Substitutions', 'Margin Calls', 'Prime Brokerage'],
+    color: 'border-cyan-500/40 hover:border-cyan-400/70 hover:bg-cyan-500/5',
+    dot: 'bg-cyan-400',
+  },
+  {
+    role: 'PrimeBroker',
+    label: 'Prime Broker',
+    description: 'Issue margin calls, approve substitutions, execute liquidations',
+    permissions: ['Margin Calls', 'Substitutions', 'Liquidations', 'Eligibility'],
+    color: 'border-rose-500/40 hover:border-rose-400/70 hover:bg-rose-500/5',
+    dot: 'bg-rose-400',
+  },
+  {
+    role: 'RiskManager',
+    label: 'Risk Manager',
+    description: 'Observer access to collateral pools, margin calls, and waterfalls',
+    permissions: ['Collateral View', 'Margin Call View', 'Liquidation View', 'Audit Trail'],
+    color: 'border-amber-500/40 hover:border-amber-400/70 hover:bg-amber-500/5',
+    dot: 'bg-amber-400',
+  },
 ];
 
 export default function RolePicker({ onSelect }: Props) {
@@ -61,7 +85,6 @@ export default function RolePicker({ onSelect }: Props) {
 
   const handleSelect = (role: Role) => {
     setSelected(role);
-    // brief delay so the selection state is visible before transition
     setTimeout(() => onSelect(role), 280);
   };
 
@@ -103,7 +126,7 @@ export default function RolePicker({ onSelect }: Props) {
       </div>
 
       {/* Role grid */}
-      <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 w-full max-w-4xl">
+      <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full max-w-5xl">
         {ROLES.map(({ role, label, description, permissions, color, dot }) => {
           const isSelected = selected === role;
           const isHovered = hovered === role;
@@ -146,7 +169,7 @@ export default function RolePicker({ onSelect }: Props) {
                 ))}
               </div>
 
-              {/* Enter arrow — appears on hover */}
+              {/* Enter arrow */}
               <div className={`
                 absolute bottom-4 right-4 text-canton-muted text-xs font-mono
                 transition-all duration-150

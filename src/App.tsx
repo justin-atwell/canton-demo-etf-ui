@@ -11,6 +11,7 @@ import Compliance from './pages/Compliance';
 import AuditTrail from './pages/AuditTrail';
 import EtfManagement from './pages/EtfManagement';
 import CollateralMonitor from './pages/CollateralMonitor';
+import PrimeBrokerage from './pages/PrimeBrokerage';
 import { Analytics } from '@vercel/analytics/react';
 
 function App() {
@@ -53,6 +54,7 @@ function App() {
       case 'audit':      return <AuditTrail currentRole={currentRole} />;
       case 'etf':        return <EtfManagement currentRole={currentRole} />;
       case 'collateral': return <CollateralMonitor currentRole={currentRole} />;
+      case 'prime-brokerage':  return <PrimeBrokerage currentRole={currentRole} />;
       default: return (
         <div className="text-canton-text text-lg">
           Coming soon: {activePage}

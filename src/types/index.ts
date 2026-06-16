@@ -7,7 +7,10 @@ export type Role =
   | 'ComplianceOfficer'
   | 'Custodian'
   | 'Auditor'
-  | 'MarketMaker';
+  | 'MarketMaker'
+  | 'HedgeFund'
+  | 'PrimeBroker'
+  | 'RiskManager';
 
 export interface User {
   role: Role;

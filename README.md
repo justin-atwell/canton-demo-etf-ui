@@ -1,6 +1,6 @@
 # Canton ETF Platform — UI
 
-A production-architecture ETF tokenization platform running on Canton Network DevNet.
+A production-architecture ETF tokenization and prime brokerage platform running on Canton Network DevNet.
 Multi-party workflows enforced at the ledger layer — not the application layer.
 
 ---
@@ -9,10 +9,10 @@ Multi-party workflows enforced at the ledger layer — not the application layer
 
 Most "blockchain" demos fake the hard parts. This one doesn't.
 
-Every role switch, every rebalance approval, every collateral lock is a real Canton ledger
-transaction with a real contract ID on a live DevNet participant. The compliance badges
-aren't UI decorations — they map to Daml choices that require the correct party signature
-to execute.
+Every role switch, every rebalance approval, every collateral lock, every margin call response
+is a real Canton ledger transaction with a real contract ID on a live DevNet participant.
+The compliance badges aren't UI decorations — they map to Daml choices that require the
+correct party signature to execute.
 
 The core thesis: **LDAP-as-DLT**. Identity, roles, and access events expressed as
 first-class ledger objects instead of database rows.
@@ -61,6 +61,14 @@ first-class ledger objects instead of database rows.
 **Market Data**
 - `NBBOQuote` — National Best Bid/Offer posted by MarketMaker via QuickFIX/J
 
+**Prime Brokerage Layer**
+- `CollateralPool` — Multi-asset pool with MMF, Treasury, and BTC positions
+- `CollateralEligibility` — PrimeBroker-defined schedule: accepted asset types, concentration limits, minimum haircut-adjusted value
+- `SubstitutionRequest` — Three-party collateral substitution workflow (HedgeFund → PrimeBroker → Custodian)
+- `MarginCallV2` — Time-gated margin call with response type enforcement and auto-satisfy on coverage threshold
+- `LiquidationWaterfall` — Priority-ordered liquidation (MMF → Treasury → BTC) with per-step audit events
+- `LiquidationAuditEvent` — Immutable on-chain record of each liquidation step
+
 ---
 
 ## Roles
@@ -68,10 +76,13 @@ first-class ledger objects instead of database rows.
 | Role | Bearer Token | Capabilities |
 |------|-------------|--------------|
 | FundManager | `dev-FundManager` | Create ETFs, propose rebalances, view all |
-| Custodian | `dev-Custodian` | Manage collateral, lock/release assets |
+| Custodian | `dev-Custodian` | Manage collateral, lock/release, confirm substitutions |
 | ComplianceOfficer | `dev-ComplianceOfficer` | Approve/reject rebalance proposals |
 | Auditor | `dev-Auditor` | Read-only access to all contracts |
 | MarketMaker | `dev-MarketMaker` | Post NBBO quotes via FIX adapter |
+| HedgeFund | `dev-HedgeFund` | Post collateral, initiate substitutions, respond to margin calls |
+| PrimeBroker | `dev-PrimeBroker` | Issue margin calls, approve substitutions, execute liquidations |
+| RiskManager | `dev-RiskManager` | Observer access to pools, margin calls, and waterfalls |
 
 Switch roles in the top bar to explore role-based access enforcement across all pages.
 
