@@ -149,6 +149,7 @@ export interface LiquidationWaterfallDto {
   primeBroker: string;
   hedgeFund: string;
   riskManager: string;
+  custodian: string;
   waterfallId: string;
   marginCallCid: string;
   poolCid: string;

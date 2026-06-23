@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Role } from '../types';
 import {
-   RefreshCw, AlertTriangle, CheckCircle, Clock,
+  RefreshCw, AlertTriangle, CheckCircle, Clock,
   ChevronDown, ChevronUp, TrendingDown,
 } from 'lucide-react';
 import { usePrimeBrokerage } from '../hooks/usePrimeBrokerage';
@@ -52,17 +52,17 @@ function MetricCard({ label, value, sub, highlight }: {
 
 function StatusBadge({ status }: { status: string }) {
   const cfg: Record<string, { color: string; bg: string; border: string; icon: React.ReactNode }> = {
-    PENDING:            { color: 'text-canton-yellow', bg: 'bg-canton-yellow/10', border: 'border-canton-yellow/30', icon: <Clock size={10} /> },
+    PENDING: { color: 'text-canton-yellow', bg: 'bg-canton-yellow/10', border: 'border-canton-yellow/30', icon: <Clock size={10} /> },
     APPROVED_BY_BROKER: { color: 'text-canton-accent', bg: 'bg-canton-accent/10', border: 'border-canton-accent/30', icon: <CheckCircle size={10} /> },
-    COMPLETED:          { color: 'text-canton-green',  bg: 'bg-canton-green/10',  border: 'border-canton-green/30',  icon: <CheckCircle size={10} /> },
-    REJECTED:           { color: 'text-canton-red',    bg: 'bg-canton-red/10',    border: 'border-canton-red/30',    icon: <AlertTriangle size={10} /> },
-    ISSUED:             { color: 'text-canton-yellow', bg: 'bg-canton-yellow/10', border: 'border-canton-yellow/30', icon: <Clock size={10} /> },
-    RESPONSERECEIVED:   { color: 'text-canton-accent', bg: 'bg-canton-accent/10', border: 'border-canton-accent/30', icon: <Clock size={10} /> },
-    SATISFIED:          { color: 'text-canton-green',  bg: 'bg-canton-green/10',  border: 'border-canton-green/30',  icon: <CheckCircle size={10} /> },
-    DEFAULTED:          { color: 'text-canton-red',    bg: 'bg-canton-red/10',    border: 'border-canton-red/30',    icon: <AlertTriangle size={10} /> },
-    INPROGRESS:         { color: 'text-canton-yellow', bg: 'bg-canton-yellow/10', border: 'border-canton-yellow/30', icon: <Clock size={10} /> },
-    SHORTFALLCOVERED:   { color: 'text-canton-green',  bg: 'bg-canton-green/10',  border: 'border-canton-green/30',  icon: <CheckCircle size={10} /> },
-    COLLATERALEXHAUSTED:{ color: 'text-canton-red',    bg: 'bg-canton-red/10',    border: 'border-canton-red/30',    icon: <AlertTriangle size={10} /> },
+    COMPLETED: { color: 'text-canton-green', bg: 'bg-canton-green/10', border: 'border-canton-green/30', icon: <CheckCircle size={10} /> },
+    REJECTED: { color: 'text-canton-red', bg: 'bg-canton-red/10', border: 'border-canton-red/30', icon: <AlertTriangle size={10} /> },
+    ISSUED: { color: 'text-canton-yellow', bg: 'bg-canton-yellow/10', border: 'border-canton-yellow/30', icon: <Clock size={10} /> },
+    RESPONSERECEIVED: { color: 'text-canton-accent', bg: 'bg-canton-accent/10', border: 'border-canton-accent/30', icon: <Clock size={10} /> },
+    SATISFIED: { color: 'text-canton-green', bg: 'bg-canton-green/10', border: 'border-canton-green/30', icon: <CheckCircle size={10} /> },
+    DEFAULTED: { color: 'text-canton-red', bg: 'bg-canton-red/10', border: 'border-canton-red/30', icon: <AlertTriangle size={10} /> },
+    INPROGRESS: { color: 'text-canton-yellow', bg: 'bg-canton-yellow/10', border: 'border-canton-yellow/30', icon: <Clock size={10} /> },
+    SHORTFALLCOVERED: { color: 'text-canton-green', bg: 'bg-canton-green/10', border: 'border-canton-green/30', icon: <CheckCircle size={10} /> },
+    COLLATERALEXHAUSTED: { color: 'text-canton-red', bg: 'bg-canton-red/10', border: 'border-canton-red/30', icon: <AlertTriangle size={10} /> },
   };
   const c = cfg[status] ?? { color: 'text-canton-muted', bg: 'bg-white/5', border: 'border-white/10', icon: null };
   return (
@@ -78,8 +78,8 @@ function ActionBtn({ label, onClick, variant = 'default', disabled }: {
 }) {
   const styles = {
     default: 'border-canton-border text-canton-muted hover:text-canton-text hover:border-canton-accent/50',
-    danger:  'border-canton-red/30 text-canton-red hover:bg-canton-red/10',
-    accent:  'border-canton-accent/40 text-canton-accent hover:bg-canton-accent/10',
+    danger: 'border-canton-red/30 text-canton-red hover:bg-canton-red/10',
+    accent: 'border-canton-accent/40 text-canton-accent hover:bg-canton-accent/10',
   };
   return (
     <button
@@ -94,9 +94,10 @@ function ActionBtn({ label, onClick, variant = 'default', disabled }: {
 
 // ─── Collateral Pools Tab ────────────────────────────────────────────────────
 
-function PoolsTab({ pools, onRevalue }: {
+function PoolsTab({ pools, onRevalue, currentRole }: {
   pools: CollateralPoolDto[];
   onRevalue: (contractId: string) => void;
+  currentRole: Role;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -116,12 +117,15 @@ function PoolsTab({ pools, onRevalue }: {
               <span className="text-canton-accent font-semibold text-sm tabular-nums">{fmtUSD(pool.totalValue)}</span>
             </div>
             <div className="flex items-center gap-3">
-              <div onClick={e => e.stopPropagation()}>
-                <ActionBtn label="Revalue" onClick={() => onRevalue(pool.contractId)} variant="accent" />
-              </div>
+              {currentRole === 'Custodian' && (
+                <div onClick={e => e.stopPropagation()}>
+                  <ActionBtn label="Revalue" onClick={() => onRevalue(pool.contractId)} variant="accent" />
+                </div>
+              )}
               {expanded === pool.contractId ? <ChevronUp size={14} className="text-canton-muted" /> : <ChevronDown size={14} className="text-canton-muted" />}
             </div>
           </div>
+          {/* ...rest unchanged... */}
 
           {expanded === pool.contractId && (
             <div className="px-4 pb-4 bg-white/[0.01]">
@@ -144,11 +148,10 @@ function PoolsTab({ pools, onRevalue }: {
                       <tr key={pos.positionId} className="border-b border-canton-border/50">
                         <td className="px-3 py-2 font-mono text-canton-accent">{shortId(pos.positionId)}</td>
                         <td className="px-3 py-2">
-                          <span className={`px-1.5 py-0.5 rounded text-xs font-bold ${
-                            pos.asset.type === 'BTC' ? 'bg-orange-500/15 text-orange-400' :
+                          <span className={`px-1.5 py-0.5 rounded text-xs font-bold ${pos.asset.type === 'BTC' ? 'bg-orange-500/15 text-orange-400' :
                             pos.asset.type === 'TREASURY' ? 'bg-blue-500/15 text-blue-400' :
-                            'bg-green-500/15 text-green-400'
-                          }`}>{pos.asset.type}</span>
+                              'bg-green-500/15 text-green-400'
+                            }`}>{pos.asset.type}</span>
                         </td>
                         <td className="px-3 py-2 text-canton-muted">
                           {pos.asset.type === 'BTC' && `${pos.asset.quantity} BTC @ ${fmtUSD(pos.asset.spotPrice)}`}
@@ -204,12 +207,13 @@ function EligibilityTab({ schedules }: { schedules: CollateralEligibilityDto[] }
 
 // ─── Substitutions Tab ───────────────────────────────────────────────────────
 
-function SubstitutionsTab({ substitutions, onApprove, onReject, onConfirm, onCustodianReject }: {
+function SubstitutionsTab({ substitutions, onApprove, onReject, onConfirm, onCustodianReject, currentRole }: {
   substitutions: SubstitutionRequestDto[];
   onApprove: (id: string) => void;
   onReject: (id: string) => void;
   onConfirm: (id: string) => void;
   onCustodianReject: (id: string) => void;
+  currentRole: Role;
 }) {
   if (!substitutions.length) return <Empty label="No substitution requests on ledger" />;
 
@@ -227,23 +231,19 @@ function SubstitutionsTab({ substitutions, onApprove, onReject, onConfirm, onCus
           <tr key={s.contractId} className="border-b border-canton-border hover:bg-white/[0.02] transition-colors">
             <td className="px-4 py-3.5 font-mono text-canton-accent text-sm">{shortId(s.requestId)}</td>
             <td className="px-4 py-3.5 text-canton-text text-sm truncate max-w-[100px]">{s.hedgeFund.split('::')[0]}</td>
-            <td className="px-4 py-3.5">
-              <AssetBadge type={s.outgoingAsset?.type} />
-            </td>
-            <td className="px-4 py-3.5">
-              <AssetBadge type={s.incomingAsset?.type} />
-            </td>
+            <td className="px-4 py-3.5"><AssetBadge type={s.outgoingAsset?.type} /></td>
+            <td className="px-4 py-3.5"><AssetBadge type={s.incomingAsset?.type} /></td>
             <td className="px-4 py-3.5"><StatusBadge status={s.status} /></td>
             <td className="px-4 py-3.5 text-canton-muted text-xs">{fmtDate(s.createdAt)}</td>
             <td className="px-4 py-3.5">
               <div className="flex gap-1.5">
-                {s.status === 'PENDING' && (
+                {s.status === 'PENDING' && currentRole === 'PrimeBroker' && (
                   <>
                     <ActionBtn label="Approve" onClick={() => onApprove(s.contractId)} variant="accent" />
                     <ActionBtn label="Reject" onClick={() => onReject(s.contractId)} variant="danger" />
                   </>
                 )}
-                {s.status === 'APPROVED_BY_BROKER' && (
+                {s.status === 'APPROVED_BY_BROKER' && currentRole === 'Custodian' && (
                   <>
                     <ActionBtn label="Confirm" onClick={() => onConfirm(s.contractId)} variant="accent" />
                     <ActionBtn label="Reject" onClick={() => onCustodianReject(s.contractId)} variant="danger" />
@@ -265,12 +265,13 @@ function SubstitutionsTab({ substitutions, onApprove, onReject, onConfirm, onCus
 
 // ─── Margin Calls Tab ────────────────────────────────────────────────────────
 
-function MarginCallsTab({ marginCalls, onRespond, onSatisfy, onDefault, onUpdateCoverage }: {
+function MarginCallsTab({ marginCalls, onRespond, onSatisfy, onDefault, onUpdateCoverage, currentRole }: {
   marginCalls: MarginCallV2Dto[];
   onRespond: (id: string) => void;
   onSatisfy: (id: string) => void;
   onDefault: (id: string) => void;
   onUpdateCoverage: (id: string) => void;
+  currentRole: Role;
 }) {
   if (!marginCalls.length) return <Empty label="No active margin calls" />;
 
@@ -313,14 +314,16 @@ function MarginCallsTab({ marginCalls, onRespond, onSatisfy, onDefault, onUpdate
               <td className="px-4 py-3.5"><StatusBadge status={c.status} /></td>
               <td className="px-4 py-3.5">
                 <div className="flex gap-1.5">
-                  {c.status === 'ISSUED' && (
+                  {c.status === 'ISSUED' && currentRole === 'HedgeFund' && (
+                    <ActionBtn label="Respond" onClick={() => onRespond(c.contractId)} variant="accent" />
+                  )}
+                  {c.status === 'ISSUED' && currentRole === 'PrimeBroker' && (
                     <>
-                      <ActionBtn label="Respond" onClick={() => onRespond(c.contractId)} variant="accent" />
                       <ActionBtn label="Update Coverage" onClick={() => onUpdateCoverage(c.contractId)} />
                       {isPastDue && <ActionBtn label="Declare Default" onClick={() => onDefault(c.contractId)} variant="danger" />}
                     </>
                   )}
-                  {c.status === 'RESPONSERECEIVED' && (
+                  {c.status === 'RESPONSERECEIVED' && currentRole === 'PrimeBroker' && (
                     <ActionBtn label="Satisfy" onClick={() => onSatisfy(c.contractId)} variant="accent" />
                   )}
                 </div>
@@ -335,10 +338,11 @@ function MarginCallsTab({ marginCalls, onRespond, onSatisfy, onDefault, onUpdate
 
 // ─── Waterfalls Tab ──────────────────────────────────────────────────────────
 
-function WaterfallsTab({ waterfalls, onExecute, onGetAuditEvents }: {
+function WaterfallsTab({ waterfalls, onExecute, onGetAuditEvents, currentRole }: {
   waterfalls: LiquidationWaterfallDto[];
   onExecute: (id: string) => void;
   onGetAuditEvents: (id: string) => void;
+  currentRole: Role;
 }) {
   if (!waterfalls.length) return <Empty label="No liquidation waterfalls on ledger" />;
 
@@ -365,10 +369,7 @@ function WaterfallsTab({ waterfalls, onExecute, onGetAuditEvents }: {
               <td className="px-4 py-3.5">
                 <div className="flex items-center gap-2">
                   <div className="w-16 h-1.5 bg-white/10 rounded-full overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-canton-green"
-                      style={{ width: `${Math.min(pct, 100)}%` }}
-                    />
+                    <div className="h-full rounded-full bg-canton-green" style={{ width: `${Math.min(pct, 100)}%` }} />
                   </div>
                   <span className="text-canton-text text-xs tabular-nums">{pct.toFixed(0)}% cleared</span>
                 </div>
@@ -377,10 +378,10 @@ function WaterfallsTab({ waterfalls, onExecute, onGetAuditEvents }: {
               <td className="px-4 py-3.5 text-canton-muted text-xs">{fmtDate(w.initiatedAt)}</td>
               <td className="px-4 py-3.5">
                 <div className="flex gap-1.5">
-                  {w.status === 'INPROGRESS' && (
+                  {w.status === 'INPROGRESS' && currentRole === 'PrimeBroker' && (
                     <ActionBtn label="Execute" onClick={() => onExecute(w.contractId)} variant="accent" />
                   )}
-                  <ActionBtn label="Audit Trail" onClick={() => onGetAuditEvents(w.contractId)} />
+                  <ActionBtn label="Audit Trail" onClick={() => onGetAuditEvents(w.waterfallId)} />
                 </div>
               </td>
             </tr>
@@ -448,7 +449,7 @@ function RespondModal({ onSubmit, onClose }: {
 
   const labels: Record<ResponseType, string> = {
     POSTADDITIONALCOLLATERAL: 'Post Additional Collateral',
-    INITIATESUBSTITUTION:     'Initiate Substitution',
+    INITIATESUBSTITUTION: 'Initiate Substitution',
     ACCEPTPARTIALLIQUIDATION: 'Accept Partial Liquidation',
   };
 
@@ -542,14 +543,55 @@ function SatisfyModal({ call, onSubmit, onClose }: {
   );
 }
 
+function UpdateCoverageModal({ call, onSubmit, onClose }: {
+  call: MarginCallV2Dto;
+  onSubmit: (newCoverage: number) => void;
+  onClose: () => void;
+}) {
+  const [coverage, setCoverage] = useState(String(call.currentCoverage));
+
+  return (
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-6">
+      <div className="bg-canton-card border border-canton-border rounded-xl w-full max-w-sm">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-canton-border">
+          <h2 className="text-canton-text font-bold">Update Coverage</h2>
+          <button onClick={onClose} className="text-canton-muted hover:text-canton-text text-xl leading-none">×</button>
+        </div>
+        <div className="p-5 space-y-4">
+          <div>
+            <label className="text-canton-muted text-xs uppercase tracking-wide block mb-2">New Coverage Amount</label>
+            <input
+              type="number" value={coverage}
+              onChange={e => setCoverage(e.target.value)}
+              className="w-full bg-white/5 border border-canton-border rounded-lg px-3 py-2 text-canton-text text-sm focus:outline-none focus:border-canton-accent/50"
+            />
+            <p className="text-canton-muted text-xs mt-1">
+              Current: {fmtUSD(call.currentCoverage)} · Required: {fmtUSD(call.requiredCoverage)}
+            </p>
+          </div>
+          <div className="flex justify-end gap-3">
+            <button onClick={onClose} className="px-4 py-2 text-sm text-canton-muted hover:text-canton-text transition-colors">Cancel</button>
+            <button
+              onClick={() => { onSubmit(parseFloat(coverage)); onClose(); }}
+              className="px-4 py-2 text-sm bg-canton-accent/20 border border-canton-accent/40 text-canton-accent rounded-lg hover:bg-canton-accent/30 transition-colors"
+            >
+              Update Coverage
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Shared helpers ──────────────────────────────────────────────────────────
 
 function AssetBadge({ type }: { type?: string }) {
   if (!type) return null;
   const styles: Record<string, string> = {
-    BTC:      'bg-orange-500/15 text-orange-400',
+    BTC: 'bg-orange-500/15 text-orange-400',
     TREASURY: 'bg-blue-500/15 text-blue-400',
-    MMF:      'bg-green-500/15 text-green-400',
+    MMF: 'bg-green-500/15 text-green-400',
   };
   return (
     <span className={`px-1.5 py-0.5 rounded text-xs font-bold ${styles[type] ?? 'bg-white/10 text-canton-muted'}`}>
@@ -586,18 +628,19 @@ export default function PrimeBrokerage({ currentRole }: Props) {
   const [auditEvents, setAuditEvents] = useState<LiquidationAuditEventDto[] | null>(null);
   const [respondTarget, setRespondTarget] = useState<string | null>(null);
   const [satisfyTarget, setSatisfyTarget] = useState<MarginCallV2Dto | null>(null);
+  const [updateCoverageTarget, setUpdateCoverageTarget] = useState<MarginCallV2Dto | null>(null);
 
   const pendingCalls = marginCalls.filter(c => c.status === 'ISSUED').length;
-  const pendingSubs  = substitutions.filter(s => s.status === 'PENDING').length;
+  const pendingSubs = substitutions.filter(s => s.status === 'PENDING').length;
   const activeWaterfalls = waterfalls.filter(w => w.status === 'INPROGRESS').length;
   const totalCollateral = pools.reduce((s, p) => s + p.totalValue, 0);
 
   const tabs: { id: Tab; label: string; count?: number }[] = [
-    { id: 'pools',         label: 'Collateral Pools',   count: pools.length },
-    { id: 'eligibility',   label: 'Eligibility',         count: eligibilitySchedules.length },
-    { id: 'substitutions', label: 'Substitutions',        count: substitutions.length },
-    { id: 'margin-calls',  label: 'Margin Calls',         count: marginCalls.length },
-    { id: 'waterfalls',    label: 'Liquidations',          count: waterfalls.length },
+    { id: 'pools', label: 'Collateral Pools', count: pools.length },
+    { id: 'eligibility', label: 'Eligibility', count: eligibilitySchedules.length },
+    { id: 'substitutions', label: 'Substitutions', count: substitutions.length },
+    { id: 'margin-calls', label: 'Margin Calls', count: marginCalls.length },
+    { id: 'waterfalls', label: 'Liquidations', count: waterfalls.length },
   ];
 
   if (loading) {
@@ -643,23 +686,21 @@ export default function PrimeBrokerage({ currentRole }: Props) {
         <div className="flex border-b border-canton-border overflow-x-auto">
           {tabs.map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
-              className={`flex items-center gap-2 px-5 py-3 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
-                tab === t.id
-                  ? 'border-canton-accent text-canton-accent'
-                  : 'border-transparent text-canton-muted hover:text-canton-text'
-              }`}>
+              className={`flex items-center gap-2 px-5 py-3 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${tab === t.id
+                ? 'border-canton-accent text-canton-accent'
+                : 'border-transparent text-canton-muted hover:text-canton-text'
+                }`}>
               {t.label}
               {t.count !== undefined && (
-                <span className={`px-1.5 py-0.5 rounded text-xs font-mono ${
-                  tab === t.id ? 'bg-canton-accent/20 text-canton-accent' : 'bg-white/5 text-canton-muted'
-                }`}>{t.count}</span>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-mono ${tab === t.id ? 'bg-canton-accent/20 text-canton-accent' : 'bg-white/5 text-canton-muted'
+                  }`}>{t.count}</span>
               )}
             </button>
           ))}
         </div>
 
         {tab === 'pools' && (
-          <PoolsTab pools={pools} onRevalue={revaluePool} />
+          <PoolsTab pools={pools} onRevalue={revaluePool} currentRole={currentRole} />
         )}
 
         {tab === 'eligibility' && (
@@ -673,6 +714,7 @@ export default function PrimeBrokerage({ currentRole }: Props) {
             onReject={id => rejectSubstitution(id, 'Rejected by broker')}
             onConfirm={id => confirmTransfer(id)}
             onCustodianReject={id => custodianReject(id, 'Rejected by custodian')}
+            currentRole={currentRole}
           />
         )}
 
@@ -682,7 +724,8 @@ export default function PrimeBrokerage({ currentRole }: Props) {
             onRespond={id => setRespondTarget(id)}
             onSatisfy={id => setSatisfyTarget(marginCalls.find(c => c.contractId === id) ?? null)}
             onDefault={id => declareDefault(id)}
-            onUpdateCoverage={id => updateCoverage(id, 0)}
+            onUpdateCoverage={id => setUpdateCoverageTarget(marginCalls.find(c => c.contractId === id) ?? null)}
+            currentRole={currentRole}
           />
         )}
 
@@ -694,6 +737,7 @@ export default function PrimeBrokerage({ currentRole }: Props) {
               const events = await getAuditEvents(id);
               setAuditEvents(events);
             }}
+            currentRole={currentRole}
           />
         )}
       </div>
@@ -711,6 +755,14 @@ export default function PrimeBrokerage({ currentRole }: Props) {
           call={satisfyTarget}
           onSubmit={newCoverage => satisfyCall(satisfyTarget.contractId, newCoverage)}
           onClose={() => setSatisfyTarget(null)}
+        />
+      )}
+
+      {updateCoverageTarget && (
+        <UpdateCoverageModal
+          call={updateCoverageTarget}
+          onSubmit={newCoverage => updateCoverage(updateCoverageTarget.contractId, newCoverage)}
+          onClose={() => setUpdateCoverageTarget(null)}
         />
       )}
 
