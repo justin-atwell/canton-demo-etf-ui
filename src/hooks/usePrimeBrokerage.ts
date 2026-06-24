@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config/config';
 import type {
   CollateralPoolDto,
   CollateralEligibilityDto,
@@ -18,7 +19,7 @@ import {
   MOCK_AUDIT_EVENTS,
 } from '../mocks/primeBrokerage.mock';
 
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
+const BASE = API_BASE_URL;
 
 function authHeader(role: string) {
   return { Authorization: `Bearer dev-${role}` };
